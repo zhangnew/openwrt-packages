@@ -1,0 +1,43 @@
+# 声明式上游软件包清单
+# 格式: source_id<TAB>repo_url<TAB>branch<TAB>mode<TAB>mappings
+# - branch 为 HEAD 时自动跟踪上游默认分支
+# - mode=root: 整个仓库即一个包，mappings 为目标目录名
+# - mode=sparse: 从仓库稀疏检出指定目录，mappings 为逗号分隔的 src_path[:dest_name]
+# - netbird 为本地固定版本，故意不列入此清单，同步时不会被覆盖或删除
+
+luci-theme-alpha	https://github.com/derisamedia/luci-theme-alpha.git	HEAD	root	luci-theme-alpha
+luci-app-alpha-config	https://github.com/animegasan/luci-app-alpha-config.git	HEAD	root	luci-app-alpha-config
+openwrt-iptvhelper	https://github.com/riverscn/openwrt-iptvhelper.git	HEAD	sparse	iptvhelper,luci-app-iptvhelper
+luci-app-wechatpush	https://github.com/tty228/luci-app-wechatpush.git	HEAD	root	luci-app-wechatpush
+luci-app-poweroff	https://github.com/esirplayground/luci-app-poweroff.git	HEAD	root	luci-app-poweroff
+luci-app-wrtbwmon	https://github.com/brvphoenix/luci-app-wrtbwmon.git	HEAD	sparse	luci-app-wrtbwmon
+wrtbwmon	https://github.com/brvphoenix/wrtbwmon.git	HEAD	sparse	wrtbwmon
+luci-theme-argon	https://github.com/jerrykuku/luci-theme-argon.git	HEAD	root	luci-theme-argon
+luci-app-argon-config	https://github.com/jerrykuku/luci-app-argon-config.git	HEAD	root	luci-app-argon-config
+lua-maxminddb	https://github.com/jerrykuku/lua-maxminddb.git	HEAD	root	lua-maxminddb
+luci-app-advanced	https://github.com/sirpdboy/luci-app-advanced.git	HEAD	root	luci-app-advanced
+luci-theme-opentopd	https://github.com/sirpdboy/luci-theme-opentopd.git	HEAD	root	luci-theme-opentopd
+netspeedtest	https://github.com/sirpdboy/netspeedtest.git	HEAD	sparse	homebox,luci-app-netspeedtest,ookla-speedtest
+luci-theme-ifit	https://github.com/kenzok78/luci-theme-infinityfreedom.git	HEAD	sparse	luci-theme-ifit
+luci-theme-argone	https://github.com/kenzok78/luci-theme-argone.git	HEAD	root	luci-theme-argone
+luci-app-argone-config	https://github.com/kenzok78/luci-app-argone-config.git	HEAD	root	luci-app-argone-config
+luci-app-adguardhome	https://github.com/kenzok78/luci-app-adguardhome.git	HEAD	root	luci-app-adguardhome
+luci-design-bundle	https://github.com/kenzok78/luci-design-bundle.git	HEAD	sparse	luci-theme-design,luci-app-design-config
+luci-app-homeproxy	https://github.com/muink/luci-app-homeproxy.git	HEAD	root	luci-app-homeproxy
+luci-app-dnsproxy	https://github.com/muink/luci-app-dnsproxy.git	HEAD	root	luci-app-dnsproxy
+openclash	https://github.com/vernesong/OpenClash.git	dev	sparse	luci-app-openclash
+kenzok8-litte	https://github.com/kenzok8/litte.git	HEAD	sparse	luci-theme-atmaterial_new,luci-theme-tomato
+passwall2	https://github.com/Openwrt-Passwall/openwrt-passwall2.git	HEAD	sparse	luci-app-passwall2
+passwall	https://github.com/Openwrt-Passwall/openwrt-passwall.git	HEAD	sparse	luci-app-passwall
+luci-theme-kucat	https://github.com/sirpdboy/luci-theme-kucat.git	HEAD	root	luci-theme-kucat
+nikki	https://github.com/nikkinikki-org/OpenWrt-nikki.git	HEAD	sparse	nikki,luci-app-nikki
+openwrt-fchomo	https://github.com/muink/openwrt-fchomo.git	HEAD	sparse	luci-app-fchomo,mihomo
+coolsnowwolf-luci	https://github.com/coolsnowwolf/luci.git	master	sparse	libs/luci-lib-fs:luci-lib-fs,libs/luci-lib-ipkg:luci-lib-ipkg
+openmptcprouter-feeds	https://github.com/Ysurac/openmptcprouter-feeds.git	develop	sparse	luci-app-iperf
+openwrt-luci-2203	https://github.com/openwrt/luci.git	openwrt-22.03	sparse	applications/luci-app-wireguard:luci-app-wireguard
+openwrt-luci-2305	https://github.com/openwrt/luci.git	openwrt-23.05	sparse	applications/luci-app-watchcat:luci-app-watchcat
+kenzok8-jell	https://github.com/kenzok8/jell.git	main	sparse	luci-app-bridge
+coolsnowwolf-packages	https://github.com/coolsnowwolf/packages.git	master	sparse	net/mwan3:mwan3,net/frp:frp,net/vlmcsd:vlmcsd,net/dnsforwarder:dnsforwarder,net/tcpping:tcpping
+openwrt-packages-2305	https://github.com/openwrt/packages.git	openwrt-23.05	sparse	utils/cgroupfs-mount:cgroupfs-mount,utils/coremark:coremark,utils/watchcat:watchcat,utils/dockerd:dockerd,net/nginx:nginx,net/ddns-scripts:ddns-scripts,admin/netdata:netdata
+immortalwrt-packages	https://github.com/immortalwrt/packages.git	master	sparse	net/dnsproxy:dnsproxy,net/cdnspeedtest:cdnspeedtest,admin/btop:btop,libs/wxbase:wxbase,libs/rapidjson:rapidjson,libs/libcron:libcron,libs/quickjspp:quickjspp,libs/toml11:toml11,libs/libdouble-conversion:libdouble-conversion,libs/qt6base:qt6base,libs/jpcre2:jpcre2
+x-wrt	https://github.com/x-wrt/com.x-wrt.git	master	sparse	lua-ipops,luci-app-macvlan,luci-app-fakemesh

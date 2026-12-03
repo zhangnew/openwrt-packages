@@ -1,0 +1,31 @@
+name: 清理 CI 缓存与运行记录
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup-ci-history
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: 清理 CI 缓存与运行记录
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_RETENTION_DAYS: '3'
+      CACHE_KEEP_PER_GROUP: '2'
+      RUN_RETENTION_DAYS: '14'
+      RUN_KEEP_PER_WORKFLOW: '10'
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 删除旧缓存与运行记录
+        run: bash .github/scripts/cleanup-actions-storage.sh

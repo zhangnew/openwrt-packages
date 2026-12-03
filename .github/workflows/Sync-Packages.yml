@@ -1,0 +1,76 @@
+name: 同步上游软件包
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/Sync-Packages.yml'
+      - '.github/scripts/**'
+      - '.github/packages.tsv'
+      - '.github/diy/patches/**'
+  schedule:
+    # 北京时间每天 04:00 (UTC 20:00)
+    - cron: '0 20 * * *'
+  repository_dispatch:
+  workflow_dispatch:
+    inputs:
+      force_sync:
+        description: 强制重新拉取全部上游（忽略缓存的 commit SHA）
+        required: false
+        default: false
+        type: boolean
+      source_filter:
+        description: 仅同步指定的 source_id（留空表示全部）
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: sync-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+
+jobs:
+  cleanup:
+    name: CI 清理
+    uses: ./.github/workflows/Cleanup-CI-History.yml
+
+  sync:
+    name: 增量同步上游软件包
+    needs: cleanup
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGE_BRANCH: ${{ github.ref_name }}
+      FORCE_SYNC: ${{ inputs.force_sync == true }}
+      SOURCE_FILTER: ${{ inputs.source_filter || '' }}
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          ref: ${{ github.ref_name }}
+
+      - name: 安装依赖工具
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends quilt rsync
+
+      - name: 配置 Git 身份
+        run: |
+          git config user.name "zhangnew"
+          git config user.email "9146834+zhangnew@users.noreply.github.com"
+
+      - name: 增量检查并提交上游更新
+        run: bash .github/scripts/sync-packages.sh
