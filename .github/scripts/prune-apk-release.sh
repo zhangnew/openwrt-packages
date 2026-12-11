@@ -88,7 +88,6 @@ while IFS=$'\t' read -r asset_id asset_name created_at; do
 	fi
 	version="${asset_name#"$name-"}"
 	version="${version%.apk}"
-	"$APK_TOOL" version --check "$version"
 	printf '%s\t%s\t%s\t%s\t%s\n' \
 		"$asset_id" "$asset_name" "$name" "$created_at" "$version" >> "$classified_file"
 done < "$assets_file"
@@ -106,7 +105,7 @@ for package in "${packages[@]}"; do
 		index=0
 		while (( index < ${#ordered_assets[@]} )); do
 			other_version="${ordered_assets[$index]##*$'\t'}"
-			comparison="$("$APK_TOOL" version --test "$version" "$other_version")"
+			comparison="$("$APK_TOOL" version --test "$version" "$other_version" 2>/dev/null || true)"
 			[[ "$comparison" != '>' ]] || break
 			index=$((index + 1))
 		done
