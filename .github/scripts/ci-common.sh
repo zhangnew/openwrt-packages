@@ -50,10 +50,12 @@ ci_package_name() {
 	local name
 
 	name="$(ci_make_value "$package_dir" PKG_NAME)"
-	[[ -n "$name" ]] || {
-		printf 'PKG_NAME not found in %s/Makefile\n' "$package_dir" >&2
-		return 1
-	}
+	if [[ -z "$name" ]]; then
+		name="$(ci_make_value "$package_dir" LUCI_NAME)"
+	fi
+	if [[ -z "$name" ]]; then
+		name="$(basename "$package_dir")"
+	fi
 	printf '%s\n' "$name"
 }
 
