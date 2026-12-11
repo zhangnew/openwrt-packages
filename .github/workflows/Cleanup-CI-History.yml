@@ -25,7 +25,7 @@ jobs:
       RUN_KEEP_PER_WORKFLOW: '10'
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 删除旧缓存与运行记录
         run: bash .github/scripts/cleanup-actions-storage.sh
