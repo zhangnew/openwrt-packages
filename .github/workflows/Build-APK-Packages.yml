@@ -295,16 +295,24 @@ jobs:
             sha256sum -- *.apk packages.adb > SHA256SUMS
           )
 
+          build_time="$(date '+%Y-%m-%d %H:%M:%S %Z')"
           {
             echo '<!doctype html>'
             echo '<html lang="zh-CN"><head><meta charset="utf-8"><title>openwrt-packages APK 软件源</title></head><body>'
             echo '<h1>openwrt-packages APK 软件源 (qualcommax/ipq60xx)</h1>'
-            echo '<p>软件源地址：<code>qualcommax/ipq60xx/packages.adb</code></p>'
-            echo '<p>公钥文件：<a href="keys/zhangnew-openwrt-packages.pem">keys/zhangnew-openwrt-packages.pem</a></p>'
+            echo "<p>构建时间：<code>$build_time</code> | 源提交：<code>${SOURCE_SHA:0:7}</code></p>"
+            echo '<p>软件源索引：<a href="qualcommax/ipq60xx/packages.adb">qualcommax/ipq60xx/packages.adb</a> | <a href="qualcommax/ipq60xx/SHA256SUMS">SHA256SUMS</a></p>'
+            echo '<p>签名公钥：<a href="keys/zhangnew-openwrt-packages.pem">keys/zhangnew-openwrt-packages.pem</a></p>'
+            echo '<h2>路由器配置</h2><pre>'
+            echo 'curl -fsSL https://openwrt-packages.zhangnew.com/keys/zhangnew-openwrt-packages.pem -o /etc/apk/keys/zhangnew-openwrt-packages.pem'
+            echo 'echo "https://openwrt-packages.zhangnew.com/qualcommax/ipq60xx/packages.adb" > /etc/apk/repositories.d/custom.list'
+            echo 'apk update'
+            echo '</pre>'
             echo '<h2>软件包列表</h2><ul>'
             for f in "$repo_dir"/*.apk; do
               name="$(basename "$f")"
-              echo "<li><a href=\"qualcommax/ipq60xx/$name\">$name</a></li>"
+              size="$(stat -c%s "$f")"
+              echo "<li><a href=\"qualcommax/ipq60xx/$name\">$name</a> (${size} B)</li>"
             done
             echo '</ul></body></html>'
           } > "$site_dir/index.html"
