@@ -69,7 +69,7 @@ done
 
 gh api --paginate \
 	"repos/$GITHUB_REPOSITORY/releases/$release_id/assets?per_page=100" \
-	--jq '.[] | [.id, .name, .created_at] | @tsv' \
+	--jq '.[] | [.id, .name, (.updated_at // .created_at)] | @tsv' \
 	> "$assets_file"
 
 while IFS=$'\t' read -r asset_id asset_name created_at; do

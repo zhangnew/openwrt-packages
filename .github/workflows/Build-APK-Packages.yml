@@ -265,11 +265,13 @@ jobs:
           rm -rf "$site_dir" "$key_dir"
           mkdir -p "$repo_dir" "$site_dir/keys" "$key_dir"
 
-          while IFS=$'\t' read -r _ filename _ _; do
+          declare -A pkg_updated=()
+          while IFS=$'\t' read -r _ filename _ updated_at; do
             gh release download "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --pattern "$filename" \
               --dir "$repo_dir"
+            pkg_updated["$filename"]="$updated_at"
           done < "$RUNNER_TEMP/latest-apk-assets.tsv"
 
           cp .github/keys/zhangnew-openwrt-packages.pem "$site_dir/keys/zhangnew-openwrt-packages.pem"
@@ -298,23 +300,43 @@ jobs:
           build_time="$(date '+%Y-%m-%d %H:%M:%S %Z')"
           {
             echo '<!doctype html>'
-            echo '<html lang="zh-CN"><head><meta charset="utf-8"><title>openwrt-packages APK 软件源</title></head><body>'
+            echo '<html lang="zh-CN"><head><meta charset="utf-8">'
+            echo '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            echo '<title>openwrt-packages APK 软件源</title>'
+            echo '<style>'
+            echo 'body{font-family:system-ui,-apple-system,sans-serif;max-width:1080px;margin:2rem auto;padding:0 1rem;color:#1f2328;line-height:1.6}'
+            echo 'code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#f6f8fa;border-radius:6px}'
+            echo 'code{padding:.15em .4em;font-size:.9em}pre{padding:1rem;overflow-x:auto}'
+            echo 'table{border-collapse:collapse;width:100%;margin-top:1rem;font-size:.92rem}'
+            echo 'th,td{border:1px solid #d0d7de;padding:.5rem .75rem;text-align:left;vertical-align:middle}'
+            echo 'th{background:#f6f8fa;font-weight:600}tr:hover{background:#f9fbfd}'
+            echo '.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;word-break:break-all}'
+            echo '.num{white-space:nowrap}'
+            echo '</style></head><body>'
             echo '<h1>openwrt-packages APK 软件源 (qualcommax/ipq60xx)</h1>'
-            echo "<p>构建时间：<code>$build_time</code> | 源提交：<code>${SOURCE_SHA:0:7}</code></p>"
-            echo '<p>软件源索引：<a href="qualcommax/ipq60xx/packages.adb">qualcommax/ipq60xx/packages.adb</a> | <a href="qualcommax/ipq60xx/SHA256SUMS">SHA256SUMS</a></p>'
-            echo '<p>签名公钥：<a href="keys/zhangnew-openwrt-packages.pem">keys/zhangnew-openwrt-packages.pem</a></p>'
+            echo "<p>最近发布时间：<code>$build_time</code> | 源提交：<code>${SOURCE_SHA:0:7}</code></p>"
+            echo '<p>软件源索引：<a href="qualcommax/ipq60xx/packages.adb">qualcommax/ipq60xx/packages.adb</a> | <a href="qualcommax/ipq60xx/SHA256SUMS">SHA256SUMS</a> | 签名公钥：<a href="keys/zhangnew-openwrt-packages.pem">keys/zhangnew-openwrt-packages.pem</a></p>'
             echo '<h2>路由器配置</h2><pre>'
             echo 'curl -fsSL https://openwrt-packages.zhangnew.com/keys/zhangnew-openwrt-packages.pem -o /etc/apk/keys/zhangnew-openwrt-packages.pem'
             echo 'echo "https://openwrt-packages.zhangnew.com/qualcommax/ipq60xx/packages.adb" > /etc/apk/repositories.d/custom.list'
             echo 'apk update'
             echo '</pre>'
-            echo '<h2>软件包列表</h2><ul>'
+            echo '<h2>软件包列表</h2>'
+            echo '<table><thead><tr><th>软件包</th><th>大小</th><th>构建时间 (CST)</th><th>SHA256</th></tr></thead><tbody>'
             for f in "$repo_dir"/*.apk; do
               name="$(basename "$f")"
-              size="$(stat -c%s "$f")"
-              echo "<li><a href=\"qualcommax/ipq60xx/$name\">$name</a> (${size} B)</li>"
+              size_bytes="$(stat -c%s "$f")"
+              size_human="$(numfmt --to=iec-i --suffix=B "$size_bytes")"
+              sha256="$(sha256sum "$f" | cut -d' ' -f1)"
+              raw_ts="${pkg_updated[$name]:-}"
+              if [[ -n "$raw_ts" ]]; then
+                pkg_time="$(TZ=Asia/Shanghai date -d "$raw_ts" '+%Y-%m-%d %H:%M:%S')"
+              else
+                pkg_time='-'
+              fi
+              echo "<tr><td><a href=\"qualcommax/ipq60xx/$name\">$name</a></td><td class=\"num\" title=\"${size_bytes} B\">$size_human</td><td class=\"num\">$pkg_time</td><td class=\"mono\">$sha256</td></tr>"
             done
-            echo '</ul></body></html>'
+            echo '</tbody></table></body></html>'
           } > "$site_dir/index.html"
 
           echo "### 已生成静态源 packages.adb，包含 $(ls -1 "$repo_dir"/*.apk | wc -l) 个 APK 包" >> "$GITHUB_STEP_SUMMARY"
