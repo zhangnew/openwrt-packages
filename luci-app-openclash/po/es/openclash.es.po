@@ -1508,8 +1508,8 @@ msgstr "La descarga ha fallado..."
 msgid "Failed to get version information, please try again later..."
 msgstr "No se pudo obtener información de versión, inténtalo más tarde..."
 
-msgid "OpenClash has not been updated, stop continuing!"
-msgstr "OpenClash no ha sido actualizado; proceso detenido."
+msgid "OpenClash is already up to date; update skipped"
+msgstr "OpenClash ya está actualizado; se omite la actualización"
 
 msgid "Core Version Check Error, Please Try Again Later..."
 msgstr "Error al comprobar la versión del núcleo; inténtalo más tarde."
@@ -4470,8 +4470,8 @@ msgstr "Atajos"
 msgid "How to add a config"
 msgstr "Cómo añadir una configuración"
 
-msgid "Click this area to pick a YAML file, or drop one onto it"
-msgstr "Haz clic para elegir un archivo YAML o arrástralo aquí"
+msgid "Click this area to pick a config file, or drop one onto it"
+msgstr "Haz clic para elegir un archivo de configuración o arrástralo aquí"
 
 msgid "Save the config"
 msgstr "Guarda la configuración"
@@ -4665,8 +4665,8 @@ msgstr "memoria y CPU utilizadas por el núcleo"
 msgid "which release line to follow, the default is fine"
 msgstr "qué línea de releases seguir; el valor por defecto está bien"
 
-msgid "an existing YAML file, copied in as it is"
-msgstr "un archivo YAML existente, se copia tal cual"
+msgid "an existing config file, copied in as it is"
+msgstr "un archivo de configuración existente, se copia tal cual"
 
 msgid "content written manually, or uploaded from a txt or conf file"
 msgstr "contenido escrito a mano o subido desde un archivo txt/conf"
@@ -5154,8 +5154,8 @@ msgstr "apunta la configuración a otro enlace de suscripción"
 msgid "steps through the config files and previews each one"
 msgstr "recorre las configuraciones y las previsualiza"
 
-msgid "A plain YAML file shows only its name and the last modified time"
-msgstr "Un archivo YAML simple solo muestra su nombre y la última modificación"
+msgid "A plain config file shows only its name and the last modified time"
+msgstr "Un archivo de configuración simple solo muestra su nombre y la última modificación"
 
 msgid "Empty until the first config is added"
 msgstr "Vacío hasta que se añada la primera configuración"
@@ -5540,6 +5540,9 @@ msgstr "Oscuro"
 
 msgid "Auto"
 msgstr "Automático"
+
+msgid "Dedicated modules are managed by the subscription; name, type and link cannot be modified"
+msgstr "Los módulos dedicados se gestionan desde la suscripción; el nombre, el tipo y el enlace no se pueden modificar"
 
 msgid "Light Mode"
 msgstr "Modo claro"
@@ -6039,6 +6042,15 @@ msgstr "Plan de equipo finalizado"
 msgid "No available routes"
 msgstr "Sin rutas disponibles"
 
+msgid "Could not confirm the selected plan. Refresh the page and check your plan"
+msgstr "No se pudo confirmar el plan seleccionado. Actualice la página y compruebe su plan"
+
+msgid "Signed in. Subscription update and node connectivity have not been confirmed"
+msgstr "Sesión iniciada. No se han confirmado la actualización de la suscripción ni la conectividad de los nodos"
+
+msgid "Configuration saved. Node connectivity has not been confirmed"
+msgstr "Configuración guardada. No se ha confirmado la conectividad de los nodos"
+
 msgid "Paused"
 msgstr "En pausa"
 
@@ -6071,3 +6083,6 @@ msgstr "La URL de suscripción no puede estar vacía"
 
 msgid "Failed to save downloaded file"
 msgstr "Fallo al guardar el archivo descargado"
+
+msgid "Restore settings from a full backup or a backup excluding cores"
+msgstr "Restaure la configuración desde una copia de seguridad completa o una que excluya los núcleos"

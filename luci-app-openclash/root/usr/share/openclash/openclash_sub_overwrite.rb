@@ -2,7 +2,8 @@
 # Usage:
 #   ruby openclash_sub_overwrite.rb extract <output_file> <source_yaml> [...]
 #   ruby openclash_sub_overwrite.rb process <output_file> <source_file> [...]
-# Exit codes: 3 no usable fields (extract), 4 invalid content, 5 mixed/multiple module contents.
+#   ruby openclash_sub_overwrite.rb check <source_file>
+# Exit codes: 0 valid (check prints config|module), 3 no usable fields (extract), 4 invalid content, 5 mixed/multiple module contents.
 
 CONFIG_KEYS = %w[
     port socks-port redir-port tproxy-port mixed-port allow-lan bind-address mode log-level
@@ -44,14 +45,14 @@ def merge_map(base, extra)
     base
 end
 
-def extract_configs(paths)
+def extract_configs(paths, loaded = {})
     proxy_servers = []
     policies = {}
     nameservers = []
     hosts = {}
 
     paths.each do |path|
-        config = YAML.load_file(path)
+        config = loaded[path] || YAML.load_file(path)
         raise "invalid config: #{path}" unless config.is_a?(Hash)
 
         dns = config['dns']
@@ -80,11 +81,15 @@ def extract_configs(paths)
     yaml.sub(/\A---\s*\n/, '').rstrip + "\n"
 end
 
-def config_content?(path)
-    config = YAML.load_file(path)
+def config_mapping?(config)
     config.is_a?(Hash) && !(config.keys.map(&:to_s) & CONFIG_KEYS).empty?
+end
+
+def load_config(path)
+    config = YAML.load_file(path)
+    config_mapping?(config) ? config : nil
 rescue StandardError
-    false
+    nil
 end
 
 def module_content?(path)
@@ -95,6 +100,18 @@ def module_content?(path)
 end
 
 command = ARGV.shift
+if command == 'check'
+    source = ARGV.shift
+    abort "usage: #{$0} check <source>" unless source && ARGV.empty?
+    if load_config(source)
+        puts 'config'
+        exit 0
+    elsif module_content?(source)
+        puts 'module'
+        exit 0
+    end
+    exit 4
+end
 output_path = ARGV.shift
 abort "usage: #{$0} extract|process <output_file> <source> [...]" unless %w[extract process].include?(command) && output_path && !ARGV.empty?
 
@@ -109,8 +126,11 @@ if command == 'extract'
     exit 0
 end
 
+configs = {}
 kinds = ARGV.map do |path|
-    if config_content?(path)
+    config = load_config(path)
+    if config
+        configs[path] = config
         :config
     elsif module_content?(path)
         :module
@@ -125,7 +145,7 @@ exit 5 if kinds.first == :module && ARGV.length > 1
 
 if kinds.first == :config
     begin
-        block = extract_configs(ARGV)
+        block = extract_configs(ARGV, configs)
     rescue StandardError
         exit 4
     end
